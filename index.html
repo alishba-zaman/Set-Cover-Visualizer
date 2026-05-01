@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1.0'>
+<title>Set Cover Problem - Interactive Educational Visualizer</title>
+<meta name='description' content='Interactive visualization of the Set Cover problem with Greedy and Brute-Force algorithms, NP-completeness proof, and complexity analysis.'>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#1a0a1e;--bg2:#22102a;--bg3:#2e1838;--accent:#8b2268;--accent2:#c26da8;
+--accent3:#6b1a50;--text:#e2e8f0;--text2:#a89bb8;--green:#10b981;--red:#ef4444;
+--yellow:#f59e0b;--blue:#06b6d4;--border:#3a2548;--card:#241430;--radius:10px;
+--shadow:0 4px 20px rgba(0,0,0,.5);--transition:.3s ease}
+html{font-size:14.5px;scroll-behavior:smooth}
+body{font-family:'Tahoma','Verdana','Geneva',sans-serif;background:var(--bg);color:var(--text);
+line-height:1.55;min-height:100vh;overflow-x:hidden}
+code{font-family:'Consolas','Courier New',monospace;background:rgba(139,34,104,.15);
+padding:2px 6px;border-radius:4px;font-size:.92em}
+h1,h2,h3,h4{font-weight:600}
+/* Header */
+.app-header{background:linear-gradient(135deg,#140818,#22102a,#140818);
+border-bottom:1px solid var(--border);padding:16px 30px;display:flex;align-items:center;
+justify-content:center;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.app-header h1{font-size:1.5rem;background:linear-gradient(135deg,#f59e0b,#fbbf24,#f97316);
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+display:flex;align-items:center;gap:10px;letter-spacing:.5px}
+.app-header .badge{font-size:.7rem;background:var(--accent3);color:#fff;padding:2px 8px;
+border-radius:20px;-webkit-text-fill-color:#fff}
+/* Main layout */
+.main-container{display:flex;min-height:calc(100vh - 60px)}
+.left-panel{width:340px;min-width:340px;background:var(--bg2);border-right:1px solid var(--border);
+overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.right-panel{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+/* Cards */
+.card{background:linear-gradient(145deg,var(--card),#2a1834);border:1px solid var(--border);border-radius:var(--radius);
+padding:16px;box-shadow:var(--shadow);transition:box-shadow .2s}
+.card:hover{box-shadow:0 0 20px rgba(139,34,104,.12)}
+.card-title{font-size:.85rem;font-weight:600;color:var(--accent2);margin-bottom:10px;
+text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+/* Dropdown sections (details/summary) */
+.dropdown-section{background:linear-gradient(145deg,var(--card),#2a1834);border:1px solid var(--border);
+border-radius:var(--radius);box-shadow:var(--shadow);transition:box-shadow .2s;margin-top:14px}
+.dropdown-section:hover{box-shadow:0 0 20px rgba(139,34,104,.12)}
+.dropdown-section>summary{display:flex;align-items:center;gap:8px;padding:14px 18px;
+font-size:.95rem;font-weight:600;color:var(--accent2);cursor:pointer;list-style:none;
+user-select:none;border-radius:var(--radius);transition:background .2s}
+.dropdown-section>summary::-webkit-details-marker{display:none}
+.dropdown-section>summary::before{content:'▼';display:inline-block;font-size:.7rem;
+transition:transform .25s;color:var(--accent2)}
+.dropdown-section:not([open])>summary::before{transform:rotate(-90deg)}
+.dropdown-section>summary:hover{background:rgba(139,34,104,.08)}
+.dropdown-section .dropdown-body{padding:0 18px 18px}
+/* Forms */
+label{font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px;font-weight:500}
+input[type=text],textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);
+color:var(--text);padding:8px 12px;border-radius:6px;font-family:inherit;font-size:.85rem;
+transition:var(--transition)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
+box-shadow:0 0 0 3px rgba(139,34,104,.2)}
+textarea{resize:vertical;font-family:'Consolas','Courier New',monospace;font-size:.8rem;min-height:60px}
+/* Buttons */
+.btn{padding:8px 16px;border-radius:8px;font-weight:600;font-size:.8rem;cursor:pointer;
+border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-primary:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px);
+box-shadow:0 4px 15px rgba(139,34,104,.4)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover:not(:disabled){background:rgba(139,34,104,.15)}
+.btn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.btn-sm{padding:6px 12px;font-size:.75rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn-group{display:flex;gap:6px;flex-wrap:wrap}
+.preset-btns{display:flex;gap:6px}
+.preset-btns .btn{flex:1;font-size:.72rem;padding:6px 8px;text-align:center}
+input[type=range]{width:100%;-webkit-appearance:none;background:var(--bg);height:6px;
+border-radius:3px;outline:none;margin-top:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;
+background:var(--accent);border-radius:50%;cursor:pointer}
+/* Status */
+.status-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status-pill{padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600}
+.status-init{background:rgba(6,182,212,.15);color:var(--blue)}
+.status-running{background:rgba(245,158,11,.15);color:var(--yellow)}
+.status-complete{background:rgba(16,185,129,.15);color:var(--green)}
+.step-counter{font-family:'Consolas','Courier New',monospace;font-size:.85rem;color:var(--accent2)}
+/* Viz */
+.viz-canvas{background:rgba(10,4,14,.6);border:1px solid var(--border);border-radius:var(--radius);
+min-height:350px;position:relative;overflow:hidden}
+.viz-canvas svg{width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px;background:var(--bg);
+border-radius:var(--radius);border:1px solid var(--border)}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text2)}
+.legend-color{width:14px;height:14px;border-radius:4px;border:1px solid #4a3058}
+/* Pseudocode */
+.pseudocode{font-family:'Consolas','Courier New',monospace;font-size:.78rem;line-height:1.8;
+background:var(--bg);border-radius:var(--radius);padding:14px;border:1px solid var(--border);
+overflow-x:auto}
+.pseudo-line{padding:2px 8px;border-radius:4px;transition:var(--transition);white-space:pre}
+.pseudo-line:hover{background:rgba(139,34,104,.1)}
+.pseudo-line.active{background:rgba(249,115,22,.2);color:#fed7aa;font-weight:700;
+border-left:3px solid #f97316}
+.explanation-box{background:linear-gradient(135deg,rgba(139,34,104,.1),rgba(107,26,80,.1));
+border:1px solid var(--accent3);border-radius:var(--radius);padding:14px;font-size:.85rem;
+line-height:1.6;min-height:60px;color:#cbd5e1}
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;
+text-align:center}
+.stat-value{font-size:1.4rem;font-weight:700;color:var(--green);font-family:'Consolas','Courier New',monospace}
+.stat-label{font-size:.7rem;color:var(--text2);margin-top:4px;text-transform:uppercase}
+/* Comparison */
+.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.comparison-grid .card{border-top:3px solid var(--accent)}
+.comparison-grid .card:nth-child(2){border-top-color:var(--green)}
+.chart-container{background:rgba(10,4,14,.6);border:1px solid var(--border);border-radius:var(--radius);
+padding:10px;min-height:250px}
+/* Theory */
+.theory-content{padding:4px 0}
+.theory-content h2{font-size:1.3rem;margin:16px 0 8px;
+background:linear-gradient(135deg,#f59e0b,#fbbf24);-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;background-clip:text}
+.theory-content h3{font-size:1.05rem;margin:14px 0 6px;color:var(--accent2)}
+.theory-content p,.theory-content li{font-size:.88rem;line-height:1.7;color:#cbd5e1;margin-bottom:6px}
+.theory-content ul,.theory-content ol{padding-left:24px}
+.concept-box{background:linear-gradient(135deg,rgba(139,34,104,.08),rgba(139,34,104,.15));
+border:1px solid var(--accent3);border-left:4px solid var(--accent);border-radius:var(--radius);
+padding:16px;margin:14px 0}
+.concept-box h4{color:var(--accent2);margin-bottom:6px}
+.proof-block{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+padding:16px;margin:14px 0;font-size:.88rem;line-height:1.7}
+.proof-block .label{font-weight:700;color:var(--yellow)}
+.collapsible{cursor:pointer;user-select:none}
+.collapsible::before{content:'▸ ';transition:var(--transition);display:inline-block}
+.collapsible.open::before{transform:rotate(90deg)}
+.collapsible-content{max-height:0;overflow:hidden;transition:max-height .5s ease}
+.collapsible-content.open{max-height:50000px}
+.split-view{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split-view>div{min-width:0}
+.fade-in{animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.highlight-pulse{animation:pulse .6s ease}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent3)}
+@media(max-width:900px){.main-container{flex-direction:column}
+.left-panel{width:100%;min-width:auto;max-height:50vh}
+.comparison-grid,.split-view{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<!-- HEADER -->
+<header class="app-header">
+<h1>Set Cover Visualizer</h1>
+</header>
+
+
+<!-- VISUALIZER -->
+<div class="main-container">
+<!-- LEFT PANEL -->
+<div class="left-panel">
+<div class="card">
+<div class="card-title">Input Configuration</div>
+<label for="universeInput">Universe U (comma-separated)</label>
+<input type="text" id="universeInput" value="1, 2, 3, 4, 5, 6, 7" placeholder="e.g. 1, 2, 3, 4, 5">
+<label style="margin-top:10px" for="subsetsInput">Subsets (one per line, format: Name = {elements})</label>
+<textarea id="subsetsInput" rows="6" placeholder="S1 = {1, 2, 3}&#10;S2 = {2, 4}&#10;S3 = {3, 4, 5}">S1 = {1, 2, 3}
+S2 = {2, 4}
+S3 = {3, 4, 5, 6}
+S4 = {5, 6, 7}
+S5 = {1, 6, 7}</textarea>
+</div>
+
+<div class="card">
+<div class="card-title">Preset Examples</div>
+<div class="preset-btns">
+<button class="btn btn-secondary btn-sm" onclick="loadPreset(1)">Simple</button>
+<button class="btn btn-secondary btn-sm" onclick="loadPreset(2)">Greedy&#x2260;Optimal</button>
+<button class="btn btn-secondary btn-sm" onclick="loadPreset(3)">Large Scale</button>
+</div>
+</div>
+
+<div class="card">
+<div class="card-title">Algorithm</div>
+<label for="algoSelect">Select Algorithm</label>
+<select id="algoSelect">
+<option value="greedy">Greedy Algorithm</option>
+<option value="bruteforce">Brute-Force (Exact)</option>
+</select>
+</div>
+
+<div class="card">
+<div class="card-title">Playback Controls</div>
+<div class="btn-group">
+<button class="btn btn-primary btn-sm" id="btnBuild" onclick="buildSteps()">Build</button>
+<button class="btn btn-secondary btn-sm" id="btnStep" onclick="stepForward()" disabled>Step</button>
+<button class="btn btn-success btn-sm" id="btnPlay" onclick="playAnim()" disabled>Play</button>
+<button class="btn btn-danger btn-sm" id="btnPause" onclick="pauseAnim()" disabled>Pause</button>
+<button class="btn btn-secondary btn-sm" id="btnReset" onclick="resetViz()">Reset</button>
+</div>
+<label style="margin-top:10px">Speed: <span id="speedLabel">1x</span></label>
+<input type="range" id="speedSlider" min="1" max="10" value="3" oninput="updateSpeed(this.value)">
+</div>
+
+<div class="card">
+<div class="card-title">Status</div>
+<div class="status-bar">
+<span class="status-pill status-init" id="statusPill">Idle</span>
+<span class="step-counter" id="stepCounter">Step 0 / 0</span>
+</div>
+</div>
+
+<div class="card">
+<div class="card-title">Step Explanation</div>
+<div class="explanation-box" id="explanationBox">Load a preset or enter custom input, then click <strong>Build</strong> to begin.</div>
+</div>
+
+<div class="card">
+<div class="card-title">Statistics</div>
+<div class="stats-grid" id="statsGrid">
+<div class="stat-card"><div class="stat-value" id="statOps">0</div><div class="stat-label">Operations</div></div>
+<div class="stat-card"><div class="stat-value" id="statSets">0</div><div class="stat-label">Sets Checked</div></div>
+<div class="stat-card"><div class="stat-value" id="statSelected">0</div><div class="stat-label">Selected</div></div>
+<div class="stat-card"><div class="stat-value" id="statCovered">0</div><div class="stat-label">Covered</div></div>
+</div>
+</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+<div class="card" style="flex:1;">
+<div class="card-title">Visualization</div>
+<div class="legend" id="legendBar">
+<div class="legend-item"><div class="legend-color" style="background:#3a2548"></div>Uncovered Element</div>
+<div class="legend-item"><div class="legend-color" style="background:var(--green)"></div>Covered Element</div>
+<div class="legend-item"><div class="legend-color" style="background:var(--accent)"></div>Current Subset</div>
+<div class="legend-item"><div class="legend-color" style="background:var(--yellow)"></div>Selected Subset</div>
+<div class="legend-item"><div class="legend-color" style="background:rgba(139,34,104,.15)"></div>Subset Region</div>
+</div>
+<div class="viz-canvas" id="vizCanvas"><svg id="vizSvg" viewBox="0 0 800 400"></svg></div>
+</div>
+
+<div class="card">
+<div class="card-title">Pseudocode</div>
+<div class="split-view">
+<div class="pseudocode" id="pseudocodePanel"></div>
+<div class="chart-container" id="opsChart"><svg id="opsChartSvg" viewBox="0 0 350 220"></svg></div>
+</div>
+</div>
+
+
+<!-- COMPARISON DROPDOWN -->
+<details class="dropdown-section">
+<summary>Side-by-Side Comparison</summary>
+<div class="dropdown-body">
+<div class="btn-group" style="margin-bottom:14px">
+<button class="btn btn-primary" onclick="runComparison()">Run Comparison</button>
+<button class="btn btn-secondary" onclick="resetComparison()">Reset</button>
+</div>
+<div class="comparison-grid">
+<div class="card">
+<div class="card-title" style="color:var(--accent2)">Greedy Algorithm</div>
+<div class="viz-canvas" id="greedyCanvas" style="min-height:250px"><svg id="greedySvg" viewBox="0 0 450 280"></svg></div>
+<div class="stats-grid" style="margin-top:10px" id="greedyStats">
+<div class="stat-card"><div class="stat-value" id="gSets">-</div><div class="stat-label">Sets Used</div></div>
+<div class="stat-card"><div class="stat-value" id="gOps">-</div><div class="stat-label">Operations</div></div>
+<div class="stat-card"><div class="stat-value" id="gTime">-</div><div class="stat-label">Time (ms)</div></div>
+</div>
+</div>
+<div class="card">
+<div class="card-title" style="color:var(--green)">Brute-Force (Optimal)</div>
+<div class="viz-canvas" id="bfCanvas" style="min-height:250px"><svg id="bfSvg" viewBox="0 0 450 280"></svg></div>
+<div class="stats-grid" style="margin-top:10px" id="bfStats">
+<div class="stat-card"><div class="stat-value" id="bSets">-</div><div class="stat-label">Sets Used</div></div>
+<div class="stat-card"><div class="stat-value" id="bOps">-</div><div class="stat-label">Operations</div></div>
+<div class="stat-card"><div class="stat-value" id="bTime">-</div><div class="stat-label">Time (ms)</div></div>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:14px">
+<div class="card-title">Growth Curve: Brute-Force vs Greedy</div>
+<div class="chart-container" style="min-height:300px"><canvas id="growthCanvas" width="800" height="300"></canvas></div>
+</div>
+</div>
+</details>
+
+<!-- THEORY DROPDOWN -->
+<details class="dropdown-section">
+<summary>Theory and NP-Completeness</summary>
+<div class="dropdown-body">
+<div class="theory-content">
+<h2>The Set Cover Problem</h2>
+
+<h3 class="collapsible open" onclick="toggleCollapse(this)">Problem Definition</h3>
+<div class="collapsible-content open">
+<p>Given a universe <strong>U</strong> of <em>n</em> elements and a collection <strong>S</strong> = {S&#x2081;, S&#x2082;, ..., S&#x2096;} of subsets of U, find the <em>minimum number</em> of subsets whose union equals U.</p>
+<div class="concept-box">
+<h4>Key Concept</h4>
+<p>Set Cover is one of Karp's 21 NP-complete problems. No polynomial-time algorithm is known, but the greedy approach gives an O(ln n)-approximation.</p>
+</div>
+</div>
+
+<h3 class="collapsible open" onclick="toggleCollapse(this)">Worked Example</h3>
+<div class="collapsible-content open">
+<p>Let U = {1, 2, 3, 4, 5} and S = {S&#x2081;={1,2,3}, S&#x2082;={2,4}, S&#x2083;={3,4,5}, S&#x2084;={4,5}}.</p>
+<div class="proof-block">
+<p><span class="label">Step 1:</span> Greedy picks S&#x2081; (covers 3 elements: {1,2,3}). Uncovered: {4,5}.</p>
+<p><span class="label">Step 2:</span> Greedy picks S&#x2083; or S&#x2084; (both cover 2 new). Say S&#x2083; &#x2192; covers {4,5}. Done!</p>
+<p><span class="label">Result:</span> Greedy solution = {S&#x2081;, S&#x2083;}, size 2. This is also optimal here.</p>
+</div>
+</div>
+
+<h3 class="collapsible open" onclick="toggleCollapse(this)">Greedy Algorithm</h3>
+<div class="collapsible-content open">
+<div class="concept-box">
+<h4>Algorithm</h4>
+<p>1. Initialize: covered = &#x2205;<br>2. While covered &#x2260; U:<br>&emsp;a. Pick subset S&#x1D62; that covers the most uncovered elements<br>&emsp;b. Add S&#x1D62; to solution, update covered<br>3. Return solution</p>
+</div>
+<p><strong>Approximation ratio:</strong> The greedy algorithm produces a cover of size at most H(max|S&#x1D62;|) &#xD7; OPT, where H(n) = 1 + 1/2 + ... + 1/n &#x2248; ln(n) is the harmonic number.</p>
+</div>
+
+<h3 class="collapsible open" onclick="toggleCollapse(this)">NP-Completeness Proof</h3>
+<div class="collapsible-content open">
+<h4>1. Set Cover &#x2208; NP</h4>
+<div class="proof-block">
+<p><span class="label">Certificate:</span> A sub-collection C &#x2286; S of subsets.</p>
+<p><span class="label">Verification:</span> Check (1) |C| &#x2264; k, and (2) &#x222A;C = U. Both checks take polynomial time: union computation is O(n&#xB7;|C|), size check is O(1). &#x2714;</p>
+</div>
+
+<h4>2. Reduction: Vertex Cover &#x2264;&#x209A; Set Cover</h4>
+<div class="proof-block">
+<p><span class="label">Given:</span> A Vertex Cover instance: graph G=(V,E) and integer k.</p>
+<p><span class="label">Construct:</span> A Set Cover instance as follows:</p>
+<p>&bull; Universe U = E (the set of all edges).</p>
+<p>&bull; For each vertex v &#x2208; V, create subset S&#x1D65; = {edges incident to v}.</p>
+<p>&bull; Budget remains k.</p>
+<p>This construction runs in polynomial time (O(|V|+|E|)).</p>
+</div>
+
+<div class="concept-box" style="margin:18px 0">
+<h4 style="margin-bottom:10px">Visual Diagram: Vertex Cover &#x2192; Set Cover Reduction</h4>
+<p style="font-size:.84rem;color:#a89bb8;margin-bottom:12px">Example: Graph G with V = {A, B, C} and E = {e&#x2081;, e&#x2082;, e&#x2083;}. Each vertex becomes a subset; each edge becomes a universe element.</p>
+<svg viewBox="0 0 780 340" style="width:100%;max-width:780px;display:block;margin:0 auto;background:rgba(10,4,14,.45);border-radius:10px;border:1px solid #3a2548" xmlns="http://www.w3.org/2000/svg">
+<!-- LEFT SIDE: Graph G -->
+<text x="140" y="28" fill="#f59e0b" font-size="14" font-weight="700" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">Graph G = (V, E)</text>
+<!-- Edges of the triangle -->
+<line x1="140" y1="65" x2="60" y2="195" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="140" y1="65" x2="220" y2="195" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="60" y1="195" x2="220" y2="195" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Edge labels -->
+<text x="88" y="122" fill="#ef4444" font-size="12" font-weight="600" font-family="Consolas,Courier New,monospace">e&#x2081;</text>
+<text x="192" y="122" fill="#06b6d4" font-size="12" font-weight="600" font-family="Consolas,Courier New,monospace">e&#x2082;</text>
+<text x="140" y="218" fill="#10b981" font-size="12" font-weight="600" font-family="Consolas,Courier New,monospace">e&#x2083;</text>
+<!-- Vertex circles -->
+<circle cx="140" cy="60" r="22" fill="#2e1838" stroke="#c26da8" stroke-width="2.5"/>
+<text x="140" y="65" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">A</text>
+<circle cx="55" cy="200" r="22" fill="#2e1838" stroke="#c26da8" stroke-width="2.5"/>
+<text x="55" y="205" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">B</text>
+<circle cx="225" cy="200" r="22" fill="#2e1838" stroke="#c26da8" stroke-width="2.5"/>
+<text x="225" y="205" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">C</text>
+<!-- Vertex Cover highlight: pick A, B (k=2) -->
+<circle cx="140" cy="60" r="26" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,3"/>
+<circle cx="55" cy="200" r="26" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="140" y="260" fill="#a89bb8" font-size="11" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">Vertex Cover: {A, B}  (k = 2)</text>
+
+<!-- CENTER: Mapping arrows -->
+<defs>
+<marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c26da8"/></marker>
+</defs>
+<text x="390" y="28" fill="#c26da8" font-size="14" font-weight="700" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">Reduction Mapping</text>
+<!-- Arrow: vertex -> subset -->
+<line x1="300" y1="60" x2="440" y2="60" stroke="#c26da8" stroke-width="1.8" marker-end="url(#arrowhead)"/>
+<text x="370" y="53" fill="#a89bb8" font-size="10" text-anchor="middle" font-family="Consolas,Courier New,monospace">vertex &#x2192; subset</text>
+<!-- Mapping labels -->
+<text x="320" y="100" fill="#c26da8" font-size="12" font-family="Consolas,Courier New,monospace">A</text>
+<line x1="335" y1="96" x2="420" y2="96" stroke="#555" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrowhead)"/>
+<text x="432" y="100" fill="#f59e0b" font-size="12" font-family="Consolas,Courier New,monospace">S&#x2090; = {e&#x2081;, e&#x2082;}</text>
+
+<text x="320" y="130" fill="#c26da8" font-size="12" font-family="Consolas,Courier New,monospace">B</text>
+<line x1="335" y1="126" x2="420" y2="126" stroke="#555" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrowhead)"/>
+<text x="432" y="130" fill="#f59e0b" font-size="12" font-family="Consolas,Courier New,monospace">S&#x2082; = {e&#x2081;, e&#x2083;}</text>
+
+<text x="320" y="160" fill="#c26da8" font-size="12" font-family="Consolas,Courier New,monospace">C</text>
+<line x1="335" y1="156" x2="420" y2="156" stroke="#555" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrowhead)"/>
+<text x="432" y="160" fill="#f59e0b" font-size="12" font-family="Consolas,Courier New,monospace">S&#x1D04; = {e&#x2082;, e&#x2083;}</text>
+
+<!-- Arrow: edge -> element -->
+<line x1="300" y1="200" x2="440" y2="200" stroke="#c26da8" stroke-width="1.8" marker-end="url(#arrowhead)"/>
+<text x="370" y="193" fill="#a89bb8" font-size="10" text-anchor="middle" font-family="Consolas,Courier New,monospace">edge &#x2192; element</text>
+
+<text x="320" y="232" fill="#ef4444" font-size="12" font-family="Consolas,Courier New,monospace">e&#x2081;(A-B)</text>
+<line x1="378" y1="228" x2="440" y2="228" stroke="#555" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrowhead)"/>
+<text x="452" y="232" fill="#e2e8f0" font-size="12" font-family="Consolas,Courier New,monospace">e&#x2081; &#x2208; U</text>
+
+<text x="320" y="256" fill="#06b6d4" font-size="12" font-family="Consolas,Courier New,monospace">e&#x2082;(A-C)</text>
+<line x1="378" y1="252" x2="440" y2="252" stroke="#555" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrowhead)"/>
+<text x="452" y="256" fill="#e2e8f0" font-size="12" font-family="Consolas,Courier New,monospace">e&#x2082; &#x2208; U</text>
+
+<text x="320" y="280" fill="#10b981" font-size="12" font-family="Consolas,Courier New,monospace">e&#x2083;(B-C)</text>
+<line x1="378" y1="276" x2="440" y2="276" stroke="#555" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrowhead)"/>
+<text x="452" y="280" fill="#e2e8f0" font-size="12" font-family="Consolas,Courier New,monospace">e&#x2083; &#x2208; U</text>
+
+<!-- RIGHT SIDE: Resulting Set Cover instance -->
+<rect x="600" y="40" width="165" height="130" rx="8" fill="rgba(139,34,104,.1)" stroke="#3a2548" stroke-width="1.5"/>
+<text x="682" y="60" fill="#f59e0b" font-size="13" font-weight="700" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">Set Cover Instance</text>
+<text x="615" y="84" fill="#a89bb8" font-size="11" font-family="Consolas,Courier New,monospace">U = {e&#x2081;, e&#x2082;, e&#x2083;}</text>
+<text x="615" y="104" fill="#e2e8f0" font-size="11" font-family="Consolas,Courier New,monospace">S&#x2090; = {e&#x2081;, e&#x2082;}</text>
+<text x="615" y="120" fill="#e2e8f0" font-size="11" font-family="Consolas,Courier New,monospace">S&#x2082; = {e&#x2081;, e&#x2083;}</text>
+<text x="615" y="136" fill="#e2e8f0" font-size="11" font-family="Consolas,Courier New,monospace">S&#x1D04; = {e&#x2082;, e&#x2083;}</text>
+<text x="615" y="158" fill="#f59e0b" font-size="11" font-family="Consolas,Courier New,monospace">k = 2</text>
+
+<!-- Solution box -->
+<rect x="600" y="185" width="165" height="70" rx="8" fill="rgba(16,185,129,.08)" stroke="#10b981" stroke-width="1.5"/>
+<text x="682" y="205" fill="#10b981" font-size="12" font-weight="700" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">Solution</text>
+<text x="615" y="225" fill="#e2e8f0" font-size="11" font-family="Consolas,Courier New,monospace">Pick S&#x2090;, S&#x2082;</text>
+<text x="615" y="243" fill="#a89bb8" font-size="10" font-family="Consolas,Courier New,monospace">{e&#x2081;,e&#x2082;} &#x222A; {e&#x2081;,e&#x2083;} = U &#x2714;</text>
+
+<!-- Bottom note -->
+<text x="390" y="325" fill="#64748b" font-size="11" text-anchor="middle" font-family="Tahoma,Verdana,sans-serif">Vertex Cover {A, B} maps to Set Cover {S&#x2090;, S&#x2082;} &#x2014; both use k = 2 selections</text>
+</svg>
+</div>
+
+<h4>3. Forward Direction: VC &#x21D2; SC</h4>
+<div class="proof-block">
+<p><span class="label">Claim:</span> If G has a vertex cover C of size &#x2264; k, then {S&#x1D65; : v &#x2208; C} is a set cover of size &#x2264; k.</p>
+<p><span class="label">Proof:</span> Every edge e=(u,w) &#x2208; E is covered by at least one vertex in C (by definition of vertex cover). Therefore e &#x2208; S&#x1D64; or e &#x2208; S&#x1D68;, so e is in the union. Since |C| &#x2264; k, we use &#x2264; k subsets. &#x2714;</p>
+</div>
+
+<h4>4. Backward Direction: SC &#x21D2; VC</h4>
+<div class="proof-block">
+<p><span class="label">Claim:</span> If {S&#x1D65;&#x2081;,...,S&#x1D65;&#x2C7;} is a set cover of size &#x2264; k, then {v&#x2081;,...,v&#x2C7;} is a vertex cover of size &#x2264; k.</p>
+<p><span class="label">Proof:</span> For every edge e &#x2208; U=E, e is covered by some S&#x1D65;&#x1D62;, meaning e is incident to v&#x1D62;. Thus every edge has at least one endpoint in {v&#x2081;,...,v&#x2C7;}, which is a vertex cover of size &#x2264; k. &#x2714;</p>
+</div>
+
+<div class="concept-box">
+<h4>Conclusion</h4>
+<p>Since Set Cover is in NP and Vertex Cover (a known NP-complete problem) reduces to Set Cover in polynomial time, <strong>Set Cover is NP-complete</strong>.</p>
+<p>This means (assuming P &#x2260; NP) no polynomial-time exact algorithm exists, motivating the study of approximation algorithms like the greedy approach.</p>
+</div>
+</div>
+</div>
+</div>
+</details>
+
+</div><!-- end right-panel -->
+</div><!-- end main-container -->
+
+<script>
+/* ===== STATE ===== */
+let universe = [], subsets = [], steps = [], currentStep = -1;
+let animInterval = null, speed = 3, opCount = 0, setsChecked = 0;
+
+/* ===== COLLAPSIBLE ===== */
+function toggleCollapse(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+/* ===== SPEED ===== */
+function updateSpeed(v) {
+  speed = parseInt(v);
+  document.getElementById('speedLabel').textContent = v + 'x';
+}
+/* ===== PARSE INPUT ===== */
+function parseInput() {
+  const uStr = document.getElementById('universeInput').value.trim();
+  universe = uStr.split(',').map(s => s.trim()).filter(s => s);
+  subsets = [];
+  const lines = document.getElementById('subsetsInput').value.trim().split('\n');
+  for (const line of lines) {
+    const m = line.match(/(\w+)\s*=\s*\{([^}]*)\}/);
+    if (m) {
+      const name = m[1].trim();
+      const elems = m[2].split(',').map(s => s.trim()).filter(s => s);
+      subsets.push({ name, elems });
+    }
+  }
+  return universe.length > 0 && subsets.length > 0;
+}
+/* ===== PRESETS ===== */
+function loadPreset(n) {
+  const presets = {
+    1: { u: '1, 2, 3, 4, 5', s: 'S1 = {1, 2, 3}\nS2 = {2, 4}\nS3 = {3, 4, 5}\nS4 = {4, 5}' },
+    2: { u: 'A, B, C, D, E, F', s: 'S1 = {A, B}\nS2 = {C, D}\nS3 = {E, F}\nS4 = {A, C, E}\nS5 = {B, D, F}' },
+    3: { u: '1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12',
+         s: 'S1 = {1, 2, 3, 4}\nS2 = {3, 4, 5, 6}\nS3 = {5, 6, 7, 8}\nS4 = {7, 8, 9, 10}\nS5 = {9, 10, 11, 12}\nS6 = {1, 5, 9}\nS7 = {2, 6, 10}\nS8 = {3, 7, 11}\nS9 = {4, 8, 12}\nS10 = {1, 2, 5, 6, 9, 10}' }
+  };
+  document.getElementById('universeInput').value = presets[n].u;
+  document.getElementById('subsetsInput').value = presets[n].s;
+  resetViz();
+  setStatus('Idle', 'init');
+  setExplanation('Preset ' + n + ' loaded. Click <strong>Build</strong> to generate steps.');
+}
+/* ===== STATUS HELPERS ===== */
+function setStatus(text, type) {
+  const p = document.getElementById('statusPill');
+  p.textContent = text; p.className = 'status-pill status-' + type;
+}
+function setExplanation(html) { document.getElementById('explanationBox').innerHTML = html; }
+function updateStepCounter() {
+  document.getElementById('stepCounter').textContent = 'Step ' + Math.max(0, currentStep + 1) + ' / ' + steps.length;
+}
+function updateStats(ops, sets, sel, cov) {
+  document.getElementById('statOps').textContent = ops;
+  document.getElementById('statSets').textContent = sets;
+  document.getElementById('statSelected').textContent = sel;
+  document.getElementById('statCovered').textContent = cov + '/' + universe.length;
+}
+/* ===== GREEDY ALGORITHM ===== */
+function greedySteps() {
+  const result = [];
+  let covered = new Set();
+  let selected = [];
+  let ops = 0, sc = 0;
+  // Initial step
+  result.push({ type: 'init', covered: new Set(covered), selected: [...selected],
+    explanation: 'Initialize: Universe has ' + universe.length + ' elements. ' + subsets.length + ' subsets available.',
+    pseudoLine: 0, ops: 0, setsChecked: 0 });
+  while (covered.size < universe.length) {
+    let bestIdx = -1, bestCount = 0, bestNew = [];
+    for (let i = 0; i < subsets.length; i++) {
+      ops++; sc++;
+      const newElems = subsets[i].elems.filter(e => !covered.has(e));
+      // Evaluation step
+      result.push({ type: 'evaluate', subsetIdx: i, newCount: newElems.length, newElems: [...newElems],
+        covered: new Set(covered), selected: [...selected], bestIdx,
+        explanation: 'Evaluating ' + subsets[i].name + ': covers ' + newElems.length + ' new elements' + (newElems.length > 0 ? ': {' + newElems.join(', ') + '}' : '') + '.',
+        pseudoLine: 2, ops, setsChecked: sc });
+      if (newElems.length > bestCount) {
+        bestCount = newElems.length; bestIdx = i; bestNew = newElems;
+      }
+    }
+    if (bestIdx === -1) break;
+    selected.push(bestIdx);
+    bestNew.forEach(e => covered.add(e));
+    result.push({ type: 'select', subsetIdx: bestIdx, newElems: [...bestNew],
+      covered: new Set(covered), selected: [...selected],
+      explanation: subsets[bestIdx].name + ' selected! Covers ' + bestNew.length + ' new elements: {' + bestNew.join(', ') + '}. Total covered: ' + covered.size + '/' + universe.length + '.',
+      pseudoLine: 3, ops, setsChecked: sc });
+  }
+  result.push({ type: 'done', covered: new Set(covered), selected: [...selected],
+    explanation: 'Greedy complete! Solution uses ' + selected.length + ' subsets: {' + selected.map(i => subsets[i].name).join(', ') + '}.',
+    pseudoLine: 5, ops, setsChecked: sc });
+  return result;
+}
+/* ===== BRUTE FORCE ALGORITHM ===== */
+function bruteForceSteps() {
+  const result = [];
+  let ops = 0, sc = 0;
+  let bestSolution = null, bestSize = subsets.length + 1;
+  result.push({ type: 'init', covered: new Set(), selected: [],
+    explanation: 'Brute-Force: checking all 2^' + subsets.length + ' = ' + Math.pow(2, subsets.length) + ' sub-collections.',
+    pseudoLine: 0, ops: 0, setsChecked: 0 });
+  const total = Math.pow(2, subsets.length);
+  // Limit to avoid browser freeze
+  const limit = Math.min(total, 1024);
+  for (let mask = 1; mask < limit; mask++) {
+    const indices = [];
+    for (let j = 0; j < subsets.length; j++) { if (mask & (1 << j)) indices.push(j); }
+    if (indices.length >= bestSize) { ops++; continue; }
+    ops++; sc++;
+    const covered = new Set();
+    indices.forEach(i => subsets[i].elems.forEach(e => covered.add(e)));
+    const isValid = universe.every(e => covered.has(e));
+    // Sample some steps for visualization (not all 2^n)
+    if (mask % Math.max(1, Math.floor(limit / 20)) === 0 || isValid) {
+      result.push({ type: 'evaluate', combination: indices, covered: new Set(covered), selected: bestSolution ? [...bestSolution] : [],
+        explanation: 'Checking {' + indices.map(i => subsets[i].name).join(', ') + '}: covers ' + covered.size + '/' + universe.length + (isValid ? ' \u2714 Valid cover!' : ' \u2718 Incomplete.'),
+        pseudoLine: 2, ops, setsChecked: sc });
+    }
+    if (isValid && indices.length < bestSize) {
+      bestSize = indices.length;
+      bestSolution = [...indices];
+      result.push({ type: 'select', selected: [...bestSolution], covered: new Set(covered),
+        explanation: 'New best solution found! {' + bestSolution.map(i => subsets[i].name).join(', ') + '} with ' + bestSize + ' subsets.',
+        pseudoLine: 3, ops, setsChecked: sc });
+    }
+  }
+  const finalCovered = new Set();
+  if (bestSolution) bestSolution.forEach(i => subsets[i].elems.forEach(e => finalCovered.add(e)));
+  result.push({ type: 'done', covered: finalCovered, selected: bestSolution || [],
+    explanation: 'Brute-Force complete! Optimal solution uses ' + (bestSolution ? bestSolution.length : '?') + ' subsets: {' + (bestSolution ? bestSolution.map(i => subsets[i].name).join(', ') : 'none') + '}.',
+    pseudoLine: 5, ops, setsChecked: sc });
+  return result;
+}
+
+/* ===== SVG HELPERS ===== */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+/* ===== SUBSET COLORS ===== */
+const SUBSET_COLORS = ['#8b2268','#06b6d4','#ef4444','#10b981','#f59e0b','#f97316','#22d3ee','#c26da8','#84cc16','#a855f7','#f87171','#14b8a6'];
+function subsetColor(i) { return SUBSET_COLORS[i % SUBSET_COLORS.length]; }
+/* ===== RENDER MAIN VISUALIZATION ===== */
+function renderViz(step) {
+  const svg = document.getElementById('vizSvg');
+  svg.innerHTML = '';
+  if (!universe.length) return;
+  const W = 800, H = 400, n = universe.length, m = subsets.length;
+  // Draw subset regions as rounded rects
+  const regionH = 36, regionGap = 6, regionStartY = 20;
+  const elemY = H - 80, elemR = 18, elemStartX = 60;
+  const elemGap = Math.min(80, (W - 120) / Math.max(n - 1, 1));
+  // Subset regions
+  for (let i = 0; i < m; i++) {
+    const y = regionStartY + i * (regionH + regionGap);
+    const isSelected = step && step.selected && step.selected.includes(i);
+    const isEval = step && step.type === 'evaluate' && step.subsetIdx === i;
+    let fill = 'rgba(139,34,104,0.08)', stroke = 'rgba(139,34,104,0.2)', sw = 1;
+    if (isSelected) { fill = 'rgba(245,158,11,0.15)'; stroke = '#f59e0b'; sw = 2; }
+    if (isEval) { fill = 'rgba(139,34,104,0.2)'; stroke = '#8b2268'; sw = 2; }
+    svgEl('rect', { x: 10, y: y, width: W - 20, height: regionH, rx: 8, fill, stroke, 'stroke-width': sw }, svg);
+    svgEl('text', { x: 20, y: y + 22, fill: isSelected ? '#f59e0b' : (isEval ? '#c26da8' : '#94a3b8'),
+      'font-size': '13', 'font-weight': isSelected || isEval ? '700' : '400',
+      'font-family': "'Inter',sans-serif" }, svg).textContent =
+      subsets[i].name + ' = {' + subsets[i].elems.join(', ') + '}' + (isSelected ? ' ✓' : '');
+    // Draw connecting lines to elements
+    for (const e of subsets[i].elems) {
+      const eIdx = universe.indexOf(e);
+      if (eIdx < 0) continue;
+      const ex = elemStartX + eIdx * elemGap;
+      const lineColor = isSelected ? 'rgba(245,158,11,0.3)' : (isEval ? 'rgba(139,34,104,0.25)' : 'rgba(82,82,91,0.15)');
+      svgEl('line', { x1: 120, y1: y + regionH, x2: ex, y2: elemY - elemR, stroke: lineColor, 'stroke-width': isSelected || isEval ? 1.5 : 0.5 }, svg);
+    }
+  }
+  // Draw universe elements
+  for (let i = 0; i < n; i++) {
+    const x = elemStartX + i * elemGap;
+    const isCovered = step && step.covered && step.covered.has(universe[i]);
+    const isNew = step && step.type === 'select' && step.newElems && step.newElems.includes(universe[i]);
+    let fill = '#27272a', textFill = '#94a3b8';
+    if (isCovered) { fill = '#065f46'; textFill = '#fff'; }
+    if (isNew) { fill = '#10b981'; textFill = '#fff'; }
+    const circle = svgEl('circle', { cx: x, cy: elemY, r: elemR, fill, stroke: isCovered ? '#10b981' : '#3f3f46',
+      'stroke-width': isNew ? 3 : 1, style: 'transition: all 0.4s ease' }, svg);
+    svgEl('text', { x, y: elemY + 5, fill: textFill, 'text-anchor': 'middle',
+      'font-size': '12', 'font-weight': '600', 'font-family': "'Consolas','Courier New',monospace" }, svg).textContent = universe[i];
+  }
+  // Label
+  svgEl('text', { x: W / 2, y: H - 15, fill: '#888', 'text-anchor': 'middle', 'font-size': '12',
+    'font-family': "'Inter',sans-serif" }, svg).textContent = 'Universe U = {' + universe.join(', ') + '}';
+}
+/* ===== PSEUDOCODE ===== */
+const GREEDY_PSEUDO = [
+  'function GreedyCover(U, S):',
+  '  covered ← ∅, solution ← ∅',
+  '  while covered ≠ U:',
+  '    pick Si ∈ S maximizing |Si \\ covered|',
+  '    solution ← solution ∪ {Si}',
+  '    covered ← covered ∪ Si',
+  '  return solution'
+];
+const BF_PSEUDO = [
+  'function BruteForceCover(U, S):',
+  '  best ← null',
+  '  for each sub-collection C ⊆ S:',
+  '    if ∪C = U and |C| < |best|:',
+  '      best ← C',
+  '  return best'
+];
+function renderPseudocode(algo, activeLine) {
+  const panel = document.getElementById('pseudocodePanel');
+  const lines = algo === 'greedy' ? GREEDY_PSEUDO : BF_PSEUDO;
+  panel.innerHTML = lines.map((l, i) =>
+    '<div class="pseudo-line' + (i === activeLine ? ' active' : '') + '">' + l + '</div>'
+  ).join('');
+}
+/* ===== OPS CHART ===== */
+let opsHistory = [];
+function renderOpsChart() {
+  const svg = document.getElementById('opsChartSvg');
+  svg.innerHTML = '';
+  if (opsHistory.length < 2) {
+    svgEl('text', { x: 175, y: 110, fill: '#888', 'text-anchor': 'middle', 'font-size': '13',
+      'font-family': "'Inter',sans-serif" }, svg).textContent = 'Operations chart builds during playback';
+    return;
+  }
+  const W = 350, H = 220, pad = 40;
+  const maxOps = Math.max(...opsHistory, 1);
+  const xStep = (W - pad * 2) / (opsHistory.length - 1);
+  // Axes
+  svgEl('line', { x1: pad, y1: H - pad, x2: W - pad, y2: H - pad, stroke: '#555', 'stroke-width': 1 }, svg);
+  svgEl('line', { x1: pad, y1: pad, x2: pad, y2: H - pad, stroke: '#555', 'stroke-width': 1 }, svg);
+  // Line path
+  let d = '';
+  for (let i = 0; i < opsHistory.length; i++) {
+    const x = pad + i * xStep;
+    const y = H - pad - (opsHistory[i] / maxOps) * (H - pad * 2);
+    d += (i === 0 ? 'M' : 'L') + x + ',' + y;
+  }
+  svgEl('path', { d, fill: 'none', stroke: '#b060e0', 'stroke-width': 2 }, svg);
+  // Labels
+  svgEl('text', { x: W / 2, y: H - 5, fill: '#888', 'text-anchor': 'middle', 'font-size': '11' }, svg).textContent = 'Steps';
+  svgEl('text', { x: 12, y: H / 2, fill: '#888', 'text-anchor': 'middle', 'font-size': '11',
+    transform: 'rotate(-90,12,' + H / 2 + ')' }, svg).textContent = 'Operations';
+}
+/* ===== BUILD STEPS ===== */
+function buildSteps() {
+  if (!parseInput()) { setExplanation('⚠ Invalid input. Check universe and subsets.'); return; }
+  const algo = document.getElementById('algoSelect').value;
+  steps = algo === 'greedy' ? greedySteps() : bruteForceSteps();
+  currentStep = -1; opsHistory = [];
+  renderPseudocode(algo, -1);
+  renderViz(null);
+  renderOpsChart();
+  updateStepCounter();
+  updateStats(0, 0, 0, 0);
+  setStatus('Ready', 'init');
+  setExplanation('Steps built (' + steps.length + ' steps). Use <strong>Step</strong> or <strong>Play</strong> to animate.');
+  document.getElementById('btnStep').disabled = false;
+  document.getElementById('btnPlay').disabled = false;
+}
+/* ===== STEP FORWARD ===== */
+function stepForward() {
+  if (currentStep >= steps.length - 1) { pauseAnim(); return; }
+  currentStep++;
+  const s = steps[currentStep];
+  renderViz(s);
+  const algo = document.getElementById('algoSelect').value;
+  renderPseudocode(algo, s.pseudoLine);
+  setExplanation(s.explanation);
+  opsHistory.push(s.ops || 0);
+  renderOpsChart();
+  updateStepCounter();
+  updateStats(s.ops || 0, s.setsChecked || 0, s.selected ? s.selected.length : 0,
+    s.covered ? s.covered.size : 0);
+  if (s.type === 'done') {
+    setStatus('Complete', 'complete');
+    pauseAnim();
+  } else {
+    setStatus('Running', 'running');
+  }
+}
+/* ===== PLAYBACK ===== */
+function playAnim() {
+  if (animInterval) return;
+  document.getElementById('btnPlay').disabled = true;
+  document.getElementById('btnPause').disabled = false;
+  setStatus('Running', 'running');
+  animInterval = setInterval(() => {
+    if (currentStep >= steps.length - 1) { pauseAnim(); return; }
+    stepForward();
+  }, 1200 / speed);
+}
+function pauseAnim() {
+  clearInterval(animInterval); animInterval = null;
+  document.getElementById('btnPlay').disabled = false;
+  document.getElementById('btnPause').disabled = true;
+}
+function resetViz() {
+  pauseAnim(); steps = []; currentStep = -1; opsHistory = [];
+  document.getElementById('btnStep').disabled = true;
+  document.getElementById('btnPlay').disabled = true;
+  const svg = document.getElementById('vizSvg');
+  svg.innerHTML = '';
+  document.getElementById('pseudocodePanel').innerHTML = '';
+  renderOpsChart();
+  updateStepCounter();
+  updateStats(0, 0, 0, 0);
+  setStatus('Idle', 'init');
+  setExplanation('Enter input or load a preset, then click <strong>Build</strong>.');
+}
+
+/* ===== RENDER COMPARISON SVG ===== */
+function renderComparisonSvg(svgId, selected, coveredSet) {
+  const svg = document.getElementById(svgId);
+  svg.innerHTML = '';
+  if (!universe.length) return;
+  const W = 450, H = 280, n = universe.length;
+  const elemGap = Math.min(50, (W - 80) / Math.max(n - 1, 1));
+  const startX = (W - (n - 1) * elemGap) / 2;
+  const elemY = H - 50;
+  // Draw selected subsets
+  for (let si = 0; si < selected.length; si++) {
+    const idx = selected[si];
+    const y = 20 + si * 32;
+    svgEl('rect', { x: 10, y, width: W - 20, height: 28, rx: 6,
+      fill: 'rgba(245,158,11,0.12)', stroke: '#f59e0b', 'stroke-width': 1.5 }, svg);
+    svgEl('text', { x: 20, y: y + 18, fill: '#f59e0b', 'font-size': '12', 'font-weight': '600',
+      'font-family': "'Inter',sans-serif" }, svg).textContent =
+      '✓ ' + subsets[idx].name + ' = {' + subsets[idx].elems.join(', ') + '}';
+  }
+  // Draw elements
+  for (let i = 0; i < n; i++) {
+    const x = startX + i * elemGap;
+    const covered = coveredSet.has(universe[i]);
+    svgEl('circle', { cx: x, cy: elemY, r: 14, fill: covered ? '#065f46' : '#27272a',
+      stroke: covered ? '#10b981' : '#3f3f46', 'stroke-width': 1.5 }, svg);
+    svgEl('text', { x, y: elemY + 4, fill: covered ? '#fff' : '#94a3b8', 'text-anchor': 'middle',
+      'font-size': '10', 'font-weight': '600', 'font-family': "'Consolas','Courier New',monospace" }, svg).textContent = universe[i];
+  }
+}
+/* ===== RUN COMPARISON ===== */
+function runComparison() {
+  if (!parseInput()) { alert('Invalid input!'); return; }
+  // Greedy
+  const gStart = performance.now();
+  let gCovered = new Set(), gSelected = [], gOps = 0;
+  while (gCovered.size < universe.length) {
+    let bestIdx = -1, bestCount = 0, bestNew = [];
+    for (let i = 0; i < subsets.length; i++) {
+      gOps++;
+      const ne = subsets[i].elems.filter(e => !gCovered.has(e));
+      if (ne.length > bestCount) { bestCount = ne.length; bestIdx = i; bestNew = ne; }
+    }
+    if (bestIdx === -1) break;
+    gSelected.push(bestIdx);
+    bestNew.forEach(e => gCovered.add(e));
+  }
+  const gTime = (performance.now() - gStart).toFixed(2);
+  // Brute Force
+  const bStart = performance.now();
+  let bBest = null, bBestSize = subsets.length + 1, bOps = 0;
+  const total = Math.min(Math.pow(2, subsets.length), 1048576);
+  for (let mask = 1; mask < total; mask++) {
+    const indices = [];
+    for (let j = 0; j < subsets.length; j++) { if (mask & (1 << j)) indices.push(j); }
+    if (indices.length >= bBestSize) { bOps++; continue; }
+    bOps++;
+    const cov = new Set();
+    indices.forEach(i => subsets[i].elems.forEach(e => cov.add(e)));
+    if (universe.every(e => cov.has(e)) && indices.length < bBestSize) {
+      bBestSize = indices.length; bBest = indices;
+    }
+  }
+  const bTime = (performance.now() - bStart).toFixed(2);
+  const bCovered = new Set();
+  if (bBest) bBest.forEach(i => subsets[i].elems.forEach(e => bCovered.add(e)));
+  // Render
+  renderComparisonSvg('greedySvg', gSelected, gCovered);
+  renderComparisonSvg('bfSvg', bBest || [], bCovered);
+  document.getElementById('gSets').textContent = gSelected.length;
+  document.getElementById('gOps').textContent = gOps;
+  document.getElementById('gTime').textContent = gTime;
+  document.getElementById('bSets').textContent = bBest ? bBest.length : '?';
+  document.getElementById('bOps').textContent = bOps;
+  document.getElementById('bTime').textContent = bTime;
+  renderGrowthChart();
+}
+function resetComparison() {
+  ['greedySvg','bfSvg'].forEach(id => { document.getElementById(id).innerHTML = ''; });
+  ['gSets','gOps','gTime','bSets','bOps','bTime'].forEach(id => { document.getElementById(id).textContent = '-'; });
+  const c = document.getElementById('growthCanvas');
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+}
+/* ===== GROWTH CURVE CHART (CANVAS) ===== */
+function renderGrowthChart() {
+  const canvas = document.getElementById('growthCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const pad = 50;
+  // Simulate scaling data
+  const sizes = [];
+  const greedyOps = [];
+  const bfOps = [];
+  for (let n = 3; n <= 16; n++) {
+    sizes.push(n);
+    greedyOps.push(n * n); // O(n*m) ~ O(n^2)
+    bfOps.push(Math.min(Math.pow(2, n), 65536)); // O(2^n)
+  }
+  const maxOps = Math.max(...bfOps);
+  const xScale = (W - pad * 2) / (sizes.length - 1);
+  const yScale = (H - pad * 2) / maxOps;
+  // Background
+  ctx.fillStyle = '#1a0a1e';
+  ctx.fillRect(0, 0, W, H);
+  // Grid
+  ctx.strokeStyle = '#2e1838';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = pad + (H - pad * 2) * i / 5;
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+  }
+  // Axes
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.lineTo(W - pad, H - pad); ctx.stroke();
+  // BF curve (red)
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < sizes.length; i++) {
+    const x = pad + i * xScale;
+    const y = H - pad - bfOps[i] * yScale;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  // Greedy curve (green)
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < sizes.length; i++) {
+    const x = pad + i * xScale;
+    const y = H - pad - greedyOps[i] * yScale;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  // Labels
+  ctx.fillStyle = '#64748b';
+  ctx.font = '12px Tahoma, Verdana, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Input Size (n)', W / 2, H - 8);
+  ctx.save(); ctx.translate(14, H / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Operations', 0, 0); ctx.restore();
+  // Legend
+  ctx.font = '12px Tahoma, Verdana, sans-serif';
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(W - 180, 20, 14, 14);
+  ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'left'; ctx.fillText('Brute-Force O(2ⁿ)', W - 160, 32);
+  ctx.fillStyle = '#10b981'; ctx.fillRect(W - 180, 40, 14, 14);
+  ctx.fillStyle = '#e2e8f0'; ctx.fillText('Greedy O(n·m)', W - 160, 52);
+  // X axis labels
+  ctx.fillStyle = '#64748b'; ctx.textAlign = 'center'; ctx.font = '10px Consolas, monospace';
+  for (let i = 0; i < sizes.length; i += 2) {
+    ctx.fillText(sizes[i], pad + i * xScale, H - pad + 16);
+  }
+}
+/* ===== INIT ===== */
+window.addEventListener('load', () => {
+  renderViz(null);
+  renderOpsChart();
+  renderPseudocode('greedy', -1);
+});
+</script>
+</body>
+</html>
